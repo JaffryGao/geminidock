@@ -70,6 +70,7 @@ Gemini.app 的任务（Task）模式目前**不支持单独调节思考强度（
 | **Python** | macOS 自带 `/usr/bin/python3`（3.9+）或 Homebrew Python 3，无需安装任何 pip 包 |
 | **Xcode CLI Tools** | 强烈建议安装（`xcode-select --install`），本机编译可彻底避免 Gatekeeper 拦截 |
 | **Node.js 18+** | 可选，仅在需要配置本地 `desktop-commander` HTTP MCP 网关（`setup-mcp.sh`）时需要 |
+| **uv** | 可选，仅在需要配置 Google Colab GPU 算力扩展（`setup-colab.sh`）时需要 |
 
 ---
 
@@ -185,6 +186,20 @@ bash setup-mcp.sh
 
 ---
 
+## Google Colab GPU 算力扩展（可选）
+
+基于 Google 官方开源的 **[googlecolab/colab-mcp](https://github.com/googlecolab/colab-mcp)**，并内置零依赖桥接层（[colab_mcp_bridge.py](colab_mcp_bridge.py)），把 Python 数据分析、模型微调/评测、批量 ASR/OCR 等重算力任务卸载到 Colab GPU/TPU 执行：
+
+```bash
+bash setup-colab.sh
+```
+
+- **独立隔离运行时**：通过 `uv` 在 `~/.local/share/geminidock/colab-mcp/.venv` 预装 Python 3.13 环境，避开 GUI 应用找不到 `uvx` 与首次冷启动超时；
+- **全宿主兼容**：透传官方动态工具与 `notifications/tools/list_changed`，同时静态暴露 `colab_connect` / `colab_status` / `colab_list_tools` / `colab_call_tool`，解决 Antigravity / Codex / Cursor 等宿主缓存工具列表导致连上后看不到 Notebook 工具的问题；
+- **合规边界**：仅用于交互式 Notebook/GPU 算力计算，不支持也不提供在 Colab 上搭建常驻公网 LLM 反代。详情见 [docs/colab-mcp.md](docs/colab-mcp.md)。
+
+---
+
 ## 常见使用问题（FAQ）
 
 1. **Mac 合盖或休眠导致长任务中断怎么办？**
@@ -232,6 +247,7 @@ bash setup-mcp.sh
 - [docs/setup.md](docs/setup.md) — macOS 安装手册（Apple Silicon / macOS 15+、Gatekeeper、各宿主 TCC 权限矩阵、升级与卸载）
 - [docs/agents.md](docs/agents.md) — Antigravity、Codex（CLI & ChatGPT 桌面端）、Claude Code、Cursor 接入指南
 - [docs/network-mcp.md](docs/network-mcp.md) — 联网能力、`desktop-commander` 网关、Schema 清洗与 Gemini App v1.153+ 说明
+- [docs/colab-mcp.md](docs/colab-mcp.md) — Google Colab GPU 算力扩展（官方 `colab-mcp` + 通用桥接层 + 合规边界）
 - [docs/reference.md](docs/reference.md) — 全部 CLI 子命令、退出码、环境变量、MCP Schema 与零弹窗架构原理
 - [examples/](examples/) — 开箱即用的任务书模板与各宿主 MCP 配置示例
 - [CHANGELOG.md](CHANGELOG.md) — 版本变更日志

@@ -35,6 +35,7 @@ bash install.sh [--dry-run] [--add-path] [--skip-check] [--no-compile] [--prefix
 bash scripts/setup-agent.sh --agent <antigravity|codex|claude|cursor|all> [--dry-run] [--no-agents-md]
 bash scripts/doctor.sh
 bash setup-mcp.sh [--port 18765] [--dry-run] [--uninstall]
+bash setup-colab.sh [--agent <antigravity|codex|claude|cursor|all|none>] [--upgrade] [--install-uv] [--dry-run] [--uninstall]
 bash uninstall.sh [--dry-run] [--all]
 ```
 
@@ -93,6 +94,8 @@ bash uninstall.sh [--dry-run] [--all]
 | `GEMINI_APP_RUN_PREPARE_IDLE_WAIT_SEC` | `25` | `prepare-pool` 建槽后等待初始化回复完成并进入空闲状态的最大秒数 |
 | `GEMINI_APP_RUN_ALLOW_OPEN_PANEL` | `0` | 设为 `1` 允许未连目录时回退系统文件选择框 |
 | `GEMINI_APP_DC_PORT` | `18765` | 可选 `desktop-commander` HTTP 网关监听端口 |
+| `GEMINIDOCK_COLAB_MCP_BIN` | `~/.local/share/geminidock/colab-mcp/.venv/bin/colab-mcp` | 覆盖 `colab_mcp_bridge.py` 启动的上游 `colab-mcp` 可执行文件路径 |
+| `GEMINIDOCK_COLAB_STARTUP_TIMEOUT_SEC` | `20` | `colab_mcp_bridge.py` 等待上游 `colab-mcp` 初始化握手的最大秒数 |
 
 ---
 

@@ -14,7 +14,7 @@ jobs:
 
       - name: Check shell script syntax and Bash 3.2 UTF-8 safety
         run: |
-          for s in install.sh setup-mcp.sh uninstall.sh scripts/setup-agent.sh scripts/doctor.sh; do
+          for s in install.sh setup-mcp.sh setup-colab.sh uninstall.sh scripts/setup-agent.sh scripts/doctor.sh; do
             bash -n "$s"
           done
           python3 - <<'PY'
@@ -56,6 +56,8 @@ jobs:
         run: |
           bash install.sh --dry-run
           bash setup-mcp.sh --dry-run
+          bash setup-colab.sh --dry-run
+          bash setup-colab.sh --uninstall --dry-run
           bash scripts/setup-agent.sh --agent antigravity --dry-run
           bash scripts/setup-agent.sh --agent codex --dry-run
           bash scripts/setup-agent.sh --agent claude --dry-run
@@ -64,4 +66,5 @@ jobs:
 
       - name: Run unit test suite
         run: |
+          /usr/bin/python3 -m unittest test_colab_mcp_bridge.py
           python3 -m unittest test_gemini_app_run.py

@@ -107,7 +107,9 @@ FILES_TO_COPY=(
   "ax_helper.swift"
   "run_status.py"
   "mcp_server.py"
+  "colab_mcp_bridge.py"
   "setup-mcp.sh"
+  "setup-colab.sh"
   "install.sh"
   "uninstall.sh"
   "README.md"
@@ -136,9 +138,11 @@ else
   done
   chmod +x "$INSTALL_DIR/gemini-app-run"
   [[ -f "$INSTALL_DIR/setup-mcp.sh" ]] && chmod +x "$INSTALL_DIR/setup-mcp.sh"
+  [[ -f "$INSTALL_DIR/setup-colab.sh" ]] && chmod +x "$INSTALL_DIR/setup-colab.sh"
   [[ -f "$INSTALL_DIR/install.sh" ]] && chmod +x "$INSTALL_DIR/install.sh"
   [[ -f "$INSTALL_DIR/uninstall.sh" ]] && chmod +x "$INSTALL_DIR/uninstall.sh"
   [[ -f "$INSTALL_DIR/mcp_server.py" ]] && chmod +x "$INSTALL_DIR/mcp_server.py"
+  [[ -f "$INSTALL_DIR/colab_mcp_bridge.py" ]] && chmod +x "$INSTALL_DIR/colab_mcp_bridge.py"
   if [[ -d "$INSTALL_DIR/scripts" ]]; then
     chmod +x "$INSTALL_DIR/scripts/"*.sh 2>/dev/null || true
   fi

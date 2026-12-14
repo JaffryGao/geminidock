@@ -49,6 +49,16 @@ bash scripts/doctor.sh
 
 Restart your host app (`⌘Q` and reopen) to load the `gemini-app` MCP tools (`dispatch`, `followup`, `status`).
 
+### Optional: Google Colab GPU Compute Extension (`colab-mcp`)
+
+Offload heavy Python / GPU / TPU jobs (training, evaluation, data analysis, batch media processing) to interactive Google Colab notebooks via Google's official [googlecolab/colab-mcp](https://github.com/googlecolab/colab-mcp) + GeminiDock's universal stdio bridge (`colab_mcp_bridge.py`, which fixes GUI `PATH`/cold-start timeouts and strict clients that don't refresh `notifications/tools/list_changed`):
+
+```bash
+bash setup-colab.sh
+```
+
+See [docs/colab-mcp.md](docs/colab-mcp.md) for usage and ToS compliance notes (compute offload only — not for hosting public LLM reverse proxies).
+
 ---
 
 ## Documentation
@@ -57,6 +67,7 @@ Restart your host app (`⌘Q` and reopen) to load the `gemini-app` MCP tools (`d
 - [docs/setup.md](docs/setup.md) — macOS 安装、Gatekeeper、TCC 权限矩阵与卸载指南
 - [docs/agents.md](docs/agents.md) — Antigravity、Codex、Claude Code、Cursor 接入指南
 - [docs/network-mcp.md](docs/network-mcp.md) — 联网能力、`desktop-commander` 网关与 Gemini App v1.153+ 说明
+- [docs/colab-mcp.md](docs/colab-mcp.md) — Google Colab GPU 算力扩展（`colab-mcp` + 通用桥接层）
 - [docs/reference.md](docs/reference.md) — CLI 命令、退出码、MCP Schema 与零弹窗架构原理
 - [examples/](examples/) — 任务书模板与各宿主配置示例
 

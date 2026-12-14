@@ -38,8 +38,8 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "[dry-run] 将删除软链: $DOCK_LINK 与 $BIN_LINK"
   echo "[dry-run] 将删除目录: $INSTALL_DIR"
   if [[ "$REMOVE_ALL" -eq 1 ]]; then
-    echo "[dry-run] 将清理 ~/.agents/skills/gemini-app、~/.codex/skills/gemini-app、~/.claude/skills/gemini-app"
-    echo "[dry-run] 将从 ~/.gemini/config/mcp_config.json、~/.codex/config.toml、~/.cursor/mcp.json 移除 gemini-app 条目"
+    echo "[dry-run] 将清理 ~/.agents/skills/gemini-app、~/.codex/skills/gemini-app、~/.claude/skills/gemini-app 及 colab-gpu Skill"
+    echo "[dry-run] 将从 ~/.gemini/config/mcp_config.json、~/.codex/config.toml、~/.cursor/mcp.json 移除 gemini-app 与 colab-mcp 条目"
   fi
   exit 0
 fi
@@ -51,7 +51,8 @@ rm -rf "$INSTALL_DIR"
 echo "✓ 已删除主程序与软链"
 
 if [[ "$REMOVE_ALL" -eq 1 ]]; then
-  rm -rf "$HOME/.agents/skills/gemini-app" "$HOME/.codex/skills/gemini-app" "$HOME/.claude/skills/gemini-app"
+  rm -rf "$HOME/.agents/skills/gemini-app" "$HOME/.codex/skills/gemini-app" "$HOME/.claude/skills/gemini-app" \
+         "$HOME/.agents/skills/colab-gpu" "$HOME/.codex/skills/colab-gpu" "$HOME/.claude/skills/colab-gpu"
   for jf in "$HOME/.gemini/config/mcp_config.json" "$HOME/.cursor/mcp.json"; do
     if [[ -f "$jf" ]]; then
       python3 - "$jf" <<'PY'
@@ -63,7 +64,7 @@ try:
 except Exception:
     sys.exit(0)
 changed = False
-for k in ("gemini-app", "desktop-commander"):
+for k in ("gemini-app", "desktop-commander", "colab-mcp"):
     if isinstance(d, dict) and isinstance(d.get("mcpServers"), dict) and k in d["mcpServers"]:
         del d["mcpServers"][k]
         changed = True
@@ -79,11 +80,16 @@ from pathlib import Path
 p = Path(sys.argv[1])
 t = p.read_text(encoding="utf-8")
 nt = re.sub(r"(?ms)\n?\[mcp_servers\.gemini-app\]\s*\n.*?(?=^\[|\Z)", "", t)
+nt = re.sub(r"(?ms)\n?\[mcp_servers\.colab-mcp\]\s*\n.*?(?=^\[|\Z)", "", nt)
 if nt != t:
     p.write_text(nt.rstrip() + "\n", encoding="utf-8")
 PY
   fi
-  echo "✓ 已清理各宿主 Agent 中的 gemini-app Skill 与 MCP 配置"
+  if command -v claude >/dev/null 2>&1; then
+    claude mcp remove gemini-app >/dev/null 2>&1 || true
+    claude mcp remove colab-mcp >/dev/null 2>&1 || true
+  fi
+  echo "✓ 已清理各宿主 Agent 中的 gemini-app / colab-mcp Skill 与 MCP 配置"
 else
   echo "提示：如需同时清理各宿主 Agent 的 MCP / Skill 配置，可加 --all 参数。"
 fi

@@ -10,6 +10,7 @@ FAIL=0
 ok()   { PASS=$((PASS+1)); printf "  [OK]   %s\n" "$1"; }
 warn() { WARN=$((WARN+1)); printf "  [WARN] %s\n" "$1"; }
 fail() { FAIL=$((FAIL+1)); printf "  [FAIL] %s\n" "$1"; }
+info() { printf "  [INFO] %s\n" "$1"; }
 
 echo "================================================================"
 echo "  GeminiDock 环境检查 (doctor)"
@@ -242,6 +243,62 @@ PY
   fi
 else
   warn "未安装可选 desktop-commander 网关（如需宿主机联网命令可运行 bash setup-mcp.sh）"
+fi
+
+echo ""
+echo "8. 可选 Colab GPU 扩展 (colab-mcp)"
+COLAB_BIN="$INSTALL_DIR/colab-mcp/.venv/bin/colab-mcp"
+COLAB_BRIDGE="$INSTALL_DIR/colab_mcp_bridge.py"
+if [[ -x "$COLAB_BIN" && -f "$COLAB_BRIDGE" ]]; then
+  ok "本地 colab-mcp 运行时就绪: $COLAB_BIN"
+  if [[ -f "$HOME/.gemini/config/mcp_config.json" ]] && grep -q '"colab-mcp"' "$HOME/.gemini/config/mcp_config.json"; then
+    ok "Antigravity colab-mcp 已配置"
+  fi
+  if [[ -f "$HOME/.codex/config.toml" ]] && grep -q '\[mcp_servers\.colab-mcp\]' "$HOME/.codex/config.toml"; then
+    ok "Codex colab-mcp 已配置"
+  fi
+  if [[ -f "$HOME/.agents/skills/colab-gpu/SKILL.md" ]]; then
+    ok "colab-gpu Skill 已安装 (~/.agents/skills/colab-gpu/SKILL.md)"
+  fi
+  set +e
+  COLAB_TEST="$(python3 - "$COLAB_BRIDGE" "$COLAB_BIN" <<'PY' 2>&1
+import json, os, subprocess, sys
+bridge, colab_bin = sys.argv[1], sys.argv[2]
+env = os.environ.copy()
+env["GEMINIDOCK_COLAB_MCP_BIN"] = colab_bin
+p = subprocess.Popen([sys.executable, bridge], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+try:
+    def rpc(obj):
+        p.stdin.write(json.dumps(obj) + "\n")
+        p.stdin.flush()
+        return json.loads(p.stdout.readline())
+    rpc({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"doctor","version":"1.0"}}})
+    p.stdin.write(json.dumps({"jsonrpc":"2.0","method":"notifications/initialized"}) + "\n")
+    p.stdin.flush()
+    r2 = rpc({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}})
+    r3 = rpc({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"colab_status","arguments":{}}})
+    tools = [t["name"] for t in r2["result"]["tools"]]
+    st = json.loads(r3["result"]["content"][0]["text"])
+    if not st.get("upstream_running"):
+        print(st.get("error") or "upstream not running"); sys.exit(1)
+    print(",".join(tools))
+finally:
+    p.terminate()
+    try:
+        p.wait(timeout=3)
+    except Exception:
+        p.kill()
+PY
+)"
+  COLAB_RC=$?
+  set -e
+  if [[ "${COLAB_RC}" -eq 0 ]]; then
+    ok "colab_mcp_bridge.py stdio 握手通过，暴露工具: ${COLAB_TEST}"
+  else
+    fail "colab_mcp_bridge.py 握手失败: ${COLAB_TEST}"
+  fi
+else
+  info "未安装可选 Colab GPU 扩展（如需将 GPU/Python 算力任务卸载到 Colab 可运行 bash setup-colab.sh）"
 fi
 
 echo ""

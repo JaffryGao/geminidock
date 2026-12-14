@@ -2,6 +2,14 @@
 
 本项目所有重要变更均记录于此。
 
+## [1.2.0] - 2026-12-14
+
+### 新增
+- **Google Colab GPU 算力扩展（可选）**：基于 Google 官方 `googlecolab/colab-mcp` 新增一键安装脚本 `setup-colab.sh`、通用 stdio 桥接层 `colab_mcp_bridge.py`、`colab-gpu` Skill 与说明文档 `docs/colab-mcp.md`。
+  - 使用 `uv` 在 `~/.local/share/geminidock/colab-mcp/.venv` 隔离安装 Python 3.13 运行时，避免 GUI 宿主找不到 `uvx` 与冷启动超时。
+  - 透传官方原生工具及 `notifications/tools/list_changed`，同时静态暴露 `colab_connect`、`colab_status`、`colab_list_tools`、`colab_call_tool`，兼容不支持动态工具刷新的宿主（Antigravity / Codex / Cursor 等）。
+  - `scripts/doctor.sh` 新增第 8 项可选 Colab GPU 扩展健康检查，`install.sh` / `uninstall.sh` 与 CI 同步集成并补充单元测试 `test_colab_mcp_bridge.py`。
+
 ## [1.1.2] - 2026-12-13
 
 ### 修复与改进
